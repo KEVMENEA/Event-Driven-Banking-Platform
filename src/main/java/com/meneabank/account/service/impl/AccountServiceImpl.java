@@ -5,9 +5,12 @@ import com.meneabank.account.dto.request.OpenAccountRequest;
 import com.meneabank.account.dto.response.AccountResponse;
 import com.meneabank.account.entity.Account;
 import com.meneabank.account.entity.AccountStatus;
+import com.meneabank.account.entity.Customer;
 import com.meneabank.account.exception.AccountNotFoundException;
+import com.meneabank.account.exception.CustomerNotFoundException;
 import com.meneabank.account.mapper.AccountMapper;
 import com.meneabank.account.repository.AccountRepository;
+import com.meneabank.account.repository.CustomerRepository;
 import com.meneabank.account.service.AccountService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -22,11 +25,20 @@ import java.util.UUID;
 public class AccountServiceImpl implements AccountService {
 
     private final AccountRepository accountRepository;
+    private final CustomerRepository customerRepository;
     private final AccountMapper accountMapper;
 
     @Override
     public AccountResponse openAccount(OpenAccountRequest request) {
+        Customer customer = customerRepository.findById(request.getCustomerId())
+                .orElseThrow(() ->
+                        new CustomerNotFoundException(request.getCustomerId()));
+
         Account account = accountMapper.toEntity(request);
+
+        account.setCustomer(customer);
+        account.setAccountNumber(UUID.randomUUID().toString());
+
         account.setAccountStatus(AccountStatus.ACTIVE);
 
         Account savedAccount = accountRepository.save(account);

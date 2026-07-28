@@ -23,6 +23,9 @@ public class OpenAccountRequest {
     private UUID customerId;
 
     @NotNull
+    private String accountId;
+
+    @NotNull
     private AccountType accountType;
 
     @NotNull

@@ -3,6 +3,9 @@ package com.meneabank.account.entity;
 import com.meneabank.account.audit.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.UuidGenerator;
+
+import java.util.UUID;
 
 
 @Entity
@@ -15,7 +18,8 @@ import lombok.*;
 public class Account extends BaseEntity {
 
     @Id
-    private Long accountId;
+    @UuidGenerator
+    private UUID accountId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")
